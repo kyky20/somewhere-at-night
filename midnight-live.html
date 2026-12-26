@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midnight — Late Night Room</title>
+  <style>
+    :root {
+      --accent: #c9b8ff;
+      --muted: rgba(238, 235, 255, .68);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: #080910;
+      color: #f4f0ff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(100%, 440px);
+      display: grid;
+      gap: 14px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      border-radius: 22px;
+      background: #111522;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+      isolation: isolate;
+    }
+
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 22%, rgba(111, 104, 160, .35), transparent 34%), linear-gradient(180deg, #15182a 0%, #20243a 42%, #080b14 100%);
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.02);
+    }
+
+    .backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5, 7, 15, .12), rgba(5, 7, 15, .12) 40%, rgba(4, 6, 13, .82));
+    }
+
+    .grain {
+      position: absolute;
+      inset: -50%;
+      opacity: .12;
+      pointer-events: none;
+      z-index: 2;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+      animation: drift 8s steps(5) infinite;
+    }
+
+    @keyframes drift {
+
+      0%,
+      100% {
+        transform: translate(0, 0)
+      }
+
+      25% {
+        transform: translate(2%, -1%)
+      }
+
+      50% {
+        transform: translate(-1%, 2%)
+      }
+
+      75% {
+        transform: translate(1%, 1%)
+      }
+    }
+
+    .topline {
+      position: absolute;
+      top: 7%;
+      left: 8%;
+      right: 8%;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d99cae;
+      display: inline-block;
+      margin-right: 7px;
+      box-shadow: 0 0 12px #d99cae;
+    }
+
+    .center {
+      position: absolute;
+      z-index: 3;
+      inset: 24% 8% 22%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, .55);
+    }
+
+    .eyebrow {
+      color: #d2c8eb;
+      font-size: 10px;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 400;
+      font-size: clamp(35px, 10vw, 55px);
+      line-height: 1.05;
+      letter-spacing: -.04em;
+      margin: 0;
+    }
+
+    .subtitle {
+      color: rgba(241, 237, 255, .75);
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 15px;
+      margin-top: 18px;
+    }
+
+    .clock {
+      margin-top: 34px;
+      font-size: 12px;
+      letter-spacing: .28em;
+      color: rgba(238, 235, 255, .72);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bottom {
+      position: absolute;
+      z-index: 3;
+      bottom: 7%;
+      left: 8%;
+      right: 8%;
+      text-align: center;
+    }
+
+    .bottom .rule {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(222, 214, 255, .5), transparent);
+      margin-bottom: 17px;
+    }
+
+    .bottom p {
+      margin: 0;
+      font-size: 9px;
+      color: rgba(238, 235, 255, .65);
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 16px;
+      background: rgba(19, 20, 31, .88);
+    }
+
+    .row {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .drop {
+      flex: 1;
+      min-width: 0;
+      border: 1px dashed rgba(205, 192, 255, .42);
+      border-radius: 11px;
+      padding: 11px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .drop:hover,
+    .drop.drag {
+      border-color: var(--accent);
+      background: rgba(201, 184, 255, .08);
+    }
+
+    .drop strong {
+      display: block;
+      color: #f4f0ff;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    input[type=file] {
+      display: none;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      color: #171322;
+      background: #d7caff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    button.secondary {
+      color: #eee9ff;
+      background: #29283a;
+      border: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .track {
+      min-width: 0;
+      color: var(--muted);
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hint {
+      color: rgba(238, 235, 255, .45);
+      font-size: 10px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    @media (max-width:480px) {
+      body {
+        padding: 12px
+      }
+
+      .stage-wrap {
+        border-radius: 16px
+      }
+
+      .controls {
+        padding: 11px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <section class="stage-wrap" aria-label="Tampilan visual midnight portrait">
+      <div class="backdrop" id="backdrop"></div>
+      <div class="rain"></div>
+      <div class="grain"></div>
+      <div class="center">
+        <div class="eyebrow">a little space for the wide awake</div>
+        <h1>Still awake<br>tonight?</h1>
+        <div class="subtitle">“Some nights are just harder to explain.”</div>
+        <div class="clock" id="clock">02:17 AM</div>
+      </div>
+      <div class="bottom">
+        <div class="rule"></div>
+        <p>take a breath · you're not alone</p>
+      </div>
+    </section>
+    <section class="controls">
+      <div class="row">
+        <label class="drop" id="imageDrop" for="imageInput"><strong>＋ Ganti thumbnail / background</strong><span
+            id="imageName">Drop gambar di sini atau pilih file</span></label>
+        <input id="imageInput" type="file" accept="image/*">
+      </div>
+      <div class="row">
+        <label class="drop" id="audioDrop" for="audioInput"><strong>♫ Masukkan musik</strong><span id="audioName">Drop
+            audio di sini atau pilih file</span></label>
+        <input id="audioInput" type="file" accept="audio/*">
+      </div>
+      <div class="row">
+        <button id="playBtn" disabled>▶ Putar</button>
+        <button id="stopBtn" class="secondary" disabled>■ Stop</button>
+        <span class="track" id="trackStatus">Belum ada musik dipilih</span>
+      </div>
+    </section>
+  </main>
+  <audio id="audio" loop></audio>
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const audioInput = document.getElementById('audioInput');
+    const backdrop = document.getElementById('backdrop');
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    let imageUrl = null, audioUrl = null;
+
+    function setImage(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
+      imageUrl = URL.createObjectURL(file);
+      backdrop.style.backgroundImage = `linear-gradient(180deg,rgba(5,7,15,.08),rgba(4,6,13,.5)), url("${imageUrl}")`;
+      backdrop.style.backgroundSize = 'cover'; backdrop.style.backgroundPosition = 'center';
+      document.getElementById('imageName').textContent = file.name;
+    }
+    function setAudio(file) {
+      if (!file || !file.type.startsWith('audio/')) return;
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = URL.createObjectURL(file);
+      audio.src = audioUrl; audio.load();
+      playBtn.disabled = false; stopBtn.disabled = false;
+      document.getElementById('audioName').textContent = file.name;
+      document.getElementById('trackStatus').textContent = 'Siap diputar · loop aktif';
+    }
+    imageInput.addEventListener('change', e => setImage(e.target.files[0]));
+    audioInput.addEventListener('change', e => setAudio(e.target.files[0]));
+    playBtn.addEventListener('click', async () => {
+      if (!audio.paused) { audio.pause(); playBtn.textContent = '▶ Putar'; return; }
+      try { await audio.play(); playBtn.textContent = 'Ⅱ Pause'; }
+      catch { document.getElementById('trackStatus').textContent = 'Klik Putar lagi untuk memulai audio'; }
+    });
+    stopBtn.addEventListener('click', () => { audio.pause(); audio.currentTime = 0; playBtn.textContent = '▶ Putar'; });
+    audio.addEventListener('ended', () => { playBtn.textContent = '▶ Putar'; });
+
+    function wireDrop(zone, handler) {
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+      zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag'); handler(e.dataTransfer.files[0]); });
+    }
+    wireDrop(document.getElementById('imageDrop'), setImage);
+    wireDrop(document.getElementById('audioDrop'), setAudio);
+
+    function updateClock() {
+      document.getElementById("clock").innerText =
+        new Date().toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+          timeZone: "Asia/Jakarta"
+        }) + " WIB";
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+
+</html>
